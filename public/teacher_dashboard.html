@@ -5,51 +5,323 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Dashboard</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
+    <style>
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .dashboard-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-analytics {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-analytics:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.5);
+        }
+
+        .btn-logout {
+            background: #ff6b6b;
+            margin-left: auto;
+        }
+
+        .btn-logout:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .doubt-card {
+            border: none;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .doubt-card.unanswered {
+            border-left-color: #f5576c;
+        }
+
+        .doubt-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .doubt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+        }
+
+        .doubt-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .student-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .doubt-meta {
+            display: flex;
+            gap: 0.6rem;
+            margin: 0.8rem 0;
+            flex-wrap: wrap;
+        }
+
+        .badge-custom {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .doubt-description {
+            color: #666;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .answer-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .answer-label {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .answer-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .answer-form input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .answer-form input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .answer-form button {
+            padding: 0.7rem 1.5rem;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .answer-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(17, 153, 142, 0.4);
+        }
+
+        .answered-content {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 6px;
+            border-left: 3px solid #11998e;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 1.1rem;
+        }
+    </style>
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-light bg-white shadow-sm">
+<body>
+    <div class="dashboard-header">
         <div class="container">
-            <span class="navbar-brand">Teacher Dashboard</span>
-            <a href="/logout" class="btn btn-outline-danger">Logout</a>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="dashboard-title">
+                    <i class="fas fa-chalkboard-user"></i>
+                    Teacher Dashboard
+                </div>
+                <a href="/logout" class="action-button btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
         </div>
-    </nav>
-    <div class="container mt-4">
-        <h4>All Doubts</h4>
+    </div>
+
+    <div class="container">
+        <div class="mb-4">
+            <div class="action-buttons">
+                <a href="/teacher/analytics" class="action-button btn-analytics">
+                    <i class="fas fa-chart-bar" style="font-size: 1.1rem;"></i> 📊 Teacher Analytics
+                </a>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <h5 style="color: #2c3e50;"><i class="fas fa-question-circle"></i> All Questions</h5>
+        </div>
+
         <div id="doubts-list"></div>
     </div>
+
     <script>
         fetch('/doubt/all').then(res => res.json()).then(doubts => {
             const list = document.getElementById('doubts-list');
             if (doubts.length === 0) {
-                list.innerHTML = '<div class="alert alert-info">No doubts found.</div>';
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No questions yet. Students will start asking soon!</p>
+                    </div>
+                `;
                 return;
             }
-            list.innerHTML = doubts.map(d => `
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">${d.title} <span class="badge bg-secondary">${d.subject}</span></h5>
-                        <p class="card-text">${d.description}</p>
-                        <p class="mb-1"><b>Student:</b> ${d.studentName}</p>
-                        <hr>
-                        <b>Answer:</b>
-                        <div>${d.answer ? d.answer : `<form onsubmit="event.preventDefault();submitAnswer('${d._id}', this.answer.value, this)">
-                            <div class='input-group mb-2'>
-                                <input name='answer' class='form-control' placeholder='Write answer...' required>
-                                <button class='btn btn-primary' type='submit'>Submit</button>
+            list.innerHTML = doubts.map(d => {
+                const statusColors = {
+                    'Resolved': '#11998e',
+                    'Open': '#f5576c',
+                    'In Progress': '#4facfe',
+                    'Closed': '#999'
+                };
+                const statusIcon = {
+                    'Resolved': 'fa-check-circle',
+                    'Open': 'fa-exclamation-circle',
+                    'In Progress': 'fa-spinner',
+                    'Closed': 'fa-times-circle'
+                };
+                const date = new Date(d.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+                
+                return `
+                    <div class="doubt-card ${!d.answer ? 'unanswered' : ''}">
+                        <div class="doubt-header">
+                            <div>
+                                <div class="doubt-title">${d.title}</div>
+                                <div class="student-badge">
+                                    <i class="fas fa-user-circle"></i> ${d.studentName}
+                                </div>
                             </div>
-                        </form>`}</div>
+                            <span class="badge-custom" style="background: ${statusColors[d.status] || '#999'}; color: white;">
+                                <i class="fas ${statusIcon[d.status] || 'fa-question-circle'}"></i> ${d.status}
+                            </span>
+                        </div>
+                        <div class="doubt-meta">
+                            <span class="badge-custom" style="background: #e8eaf6; color: #667eea;">
+                                <i class="fas fa-book"></i> ${d.subject}
+                            </span>
+                            <span class="badge-custom" style="background: #f3e5f5; color: #764ba2;">
+                                <i class="fas fa-tag"></i> ${d.topic}
+                            </span>
+                            <span class="badge-custom" style="background: #e0f2f1; color: #11998e;">
+                                <i class="fas fa-calendar"></i> ${date}
+                            </span>
+                        </div>
+                        <div class="doubt-description">${d.description}</div>
+                        <div class="answer-section">
+                            <div class="answer-label">
+                                <i class="fas fa-lightbulb"></i> Answer
+                            </div>
+                            ${d.answer ? `
+                                <div class="answered-content">${d.answer}</div>
+                            ` : `
+                                <form class="answer-form" onsubmit="event.preventDefault();submitAnswer('${d._id}', this.answer.value, this)">
+                                    <input type="text" name="answer" placeholder="Type your answer here..." required>
+                                    <button type="submit">
+                                        <i class="fas fa-paper-plane"></i> Send
+                                    </button>
+                                </form>
+                            `}
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         });
+
         function submitAnswer(id, answer, form) {
             fetch('/doubt/answer', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, answer })
             }).then(res => res.text()).then(msg => {
-                form.parentElement.innerHTML = answer;
+                alert('✅ Answer submitted successfully!');
+                location.reload();
+            }).catch(err => {
+                alert('❌ Error submitting answer');
+                console.error(err);
             });
         }
     </script>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Analytics Panel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .analytics-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.students {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.pending {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-card.resolved {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 0.8rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1.5rem 0;
+        }
+
+        .engagement-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            margin: 0.8rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .engagement-row:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .engagement-row .name {
+            flex: 0 0 150px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .engagement-row .stat {
+            flex: 0 0 110px;
+            text-align: center;
+        }
+
+        .engagement-row .stat-label {
+            font-size: 0.7rem;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .engagement-row .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0.2rem 0;
+        }
+
+        .pending-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            margin: 0.8rem 0;
+            border-left: 4px solid #f5576c;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .topic-performance {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            margin: 0.8rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .topic-performance:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs .nav-link {
+            color: #666;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #667eea;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px 8px 0 0;
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="analytics-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="header-title">
+                    <i class="fas fa-chart-bar"></i> Teacher Analytics Panel
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/teacher" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <a href="/logout" class="btn btn-warning btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <!-- Stats Cards Row -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card students">
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                    <small>active learners</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card">
+                    <div class="stat-label">Total Doubts</div>
+                    <div class="stat-value" id="totalDoubts">0</div>
+                    <small>questions received</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card resolved">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" id="resolvedCount">0</div>
+                    <small id="resolutionRate">0%</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card pending">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value" id="pendingCount">0</div>
+                    <small>need attention</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs for different sections -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab"><i class="fas fa-chart-pie"></i> Overview</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="engagement-tab" data-bs-toggle="tab" data-bs-target="#engagement" type="button" role="tab"><i class="fas fa-users"></i> Student Engagement</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="topics-tab" data-bs-toggle="tab" data-bs-target="#topics" type="button" role="tab"><i class="fas fa-bullseye"></i> Topic Analysis</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="sla-tab" data-bs-toggle="tab" data-bs-target="#sla" type="button" role="tab"><i class="fas fa-hourglass"></i> Response SLA</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab"><i class="fas fa-exclamation-circle"></i> Pending Queue</button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-chart-doughnut"></i> Doubt Status Distribution</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-flame"></i> Top Problem Topics</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="topTopics">
+                                    <p class="text-muted text-center">Loading topics...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Engagement Tab -->
+            <div class="tab-pane fade" id="engagement" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">👥 Student Activity Overview</h6>
+                        <small class="text-muted">Engagement metrics and recent activity</small>
+                    </div>
+                    <div class="card-body">
+                        <div id="engagementContainer">
+                            <p class="text-muted text-center">Loading student engagement data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Analysis Tab -->
+            <div class="tab-pane fade" id="topics" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">🎯 Topic-wise Breakdown</h6>
+                        <small class="text-muted">Topics sorted by pending count (most pending first)</small>
+                    </div>
+                    <div class="card-body">
+                        <div id="topicsBreakdown">
+                            <p class="text-muted text-center">Loading topic data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response SLA Tab -->
+            <div class="tab-pane fade" id="sla" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">⏱️ Response Time Metrics (SLA)</h6>
+                        <small class="text-muted">Average time to answer per topic (in minutes)</small>
+                    </div>
+                    <div class="card-body">
+                        <div id="slaContainer">
+                            <p class="text-muted text-center">Loading SLA metrics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Queue Tab -->
+            <div class="tab-pane fade" id="pending" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">⚠️ Unanswered Questions Queue</h6>
+                        <small class="text-muted">Questions awaiting answers or action</small>
+                    </div>
+                    <div class="card-body">
+                        <div id="pendingContainer">
+                            <p class="text-muted text-center">Loading pending questions...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let statusChart;
+
+        fetch('/doubt/analytics/teacher')
+            .then(res => res.json())
+            .then(data => {
+                console.log('Teacher Analytics:', data);
+
+                // Update stat cards
+                document.getElementById('totalStudents').textContent = data.totalStudents;
+                document.getElementById('totalDoubts').textContent = data.totalDoubts;
+                document.getElementById('resolvedCount').textContent = data.resolvedDoubts;
+                document.getElementById('pendingCount').textContent = data.pendingDoubts;
+                document.getElementById('resolutionRate').textContent = data.resolutionRate + '%';
+
+                // Status Chart
+                const ctx = document.getElementById('statusChart').getContext('2d');
+                if (statusChart) statusChart.destroy();
+                
+                statusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Resolved', 'Pending', 'In Progress'],
+                        datasets: [{
+                            data: [data.resolvedDoubts, data.pendingDoubts - (data.pendingDoubts + data.resolvedDoubts - data.totalDoubts), data.totalDoubts - data.resolvedDoubts - data.pendingDoubts],
+                            backgroundColor: ['#11998e', '#f5576c', '#4facfe'],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+
+                // Top Topics
+                const topTopics = document.getElementById('topTopics');
+                if (data.commonTopics.length === 0) {
+                    topTopics.innerHTML = '<p class="text-muted">No topic data yet.</p>';
+                } else {
+                    topTopics.innerHTML = data.commonTopics.slice(0, 5).map(t => `
+                        <div class="pending-alert" style="background: none; border: none; padding: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 5px; margin: 8px 0;">
+                                <div>
+                                    <strong>${t.topic}</strong>
+                                    <br>
+                                    <small class="text-muted">${t.pending} pending • ${t.total} total</small>
+                                </div>
+                                <span class="badge bg-danger">${t.pending}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Student Engagement
+                const engagementContainer = document.getElementById('engagementContainer');
+                if (data.studentEngagement.length === 0) {
+                    engagementContainer.innerHTML = '<p class="text-muted">No students yet.</p>';
+                } else {
+                    engagementContainer.innerHTML = data.studentEngagement.map(s => {
+                        const activity = s.lastActivity ? new Date(s.lastActivity).toLocaleDateString() : 'No activity';
+                        const engagementStatus = s.totalDoubts > 5 ? '🔥 Active' : s.totalDoubts > 0 ? '⭐ Moderate' : '😴 Inactive';
+                        return `
+                            <div class="engagement-row">
+                                <div class="name">${s.email.split('@')[0]}</div>
+                                <div class="stat">
+                                    <div class="stat-label">Questions</div>
+                                    <div class="stat-value">${s.totalDoubts}</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-label">Resolved</div>
+                                    <div class="stat-value" style="color: #11998e;">${s.resolved}</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-label">Pending</div>
+                                    <div class="stat-value" style="color: #f5576c;">${s.pending}</div>
+                                </div>
+                                <div style="flex: 1; text-align: right;">
+                                    <small class="text-muted">${activity} ${engagementStatus}</small>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Topic Breakdown
+                const topicsBreakdown = document.getElementById('topicsBreakdown');
+                if (data.commonTopics.length === 0) {
+                    topicsBreakdown.innerHTML = '<p class="text-muted">No topic data yet.</p>';
+                } else {
+                    topicsBreakdown.innerHTML = data.commonTopics.map(t => `
+                        <div class="topic-performance">
+                            <div style="flex: 1;">
+                                <strong>${t.topic}</strong>
+                                <br>
+                                <small class="text-muted">${t.total} total | ${t.resolved} resolved</small>
+                            </div>
+                            <div style="text-align: center;">
+                                <span class="badge bg-danger">${t.pending} pending</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // SLA Metrics
+                const slaContainer = document.getElementById('slaContainer');
+                if (data.slaMetrics.length === 0) {
+                    slaContainer.innerHTML = '<p class="text-muted">No response data yet.</p>';
+                } else {
+                    slaContainer.innerHTML = data.slaMetrics.map(s => {
+                        const slaStatus = s.avgResponseTime <= 120 ? 'success' : s.avgResponseTime <= 240 ? 'warning' : 'danger';
+                        return `
+                            <div class="topic-performance">
+                                <div style="flex: 1;">
+                                    <strong>${s.topic}</strong>
+                                    <br>
+                                    <small class="text-muted">${s.count} answered questions</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-${slaStatus}">${s.avgResponseTime} min</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Pending Queue
+                const pendingContainer = document.getElementById('pendingContainer');
+                if (data.pendingDoubtsList.length === 0) {
+                    pendingContainer.innerHTML = '<p class="text-success text-center"><strong>✅ All caught up! No pending questions.</strong></p>';
+                } else {
+                    const grouped = {};
+                    data.pendingDoubtsList.forEach(d => {
+                        const elapsed = Math.round((new Date() - new Date(d.createdAt)) / (1000 * 60));
+                        d.elapsedTime = elapsed;
+                        if (!grouped[d.status]) grouped[d.status] = [];
+                        grouped[d.status].push(d);
+                    });
+                    
+                    let html = '';
+                    Object.keys(grouped).forEach(status => {
+                        html += `<h6 class="mt-3 mb-2 text-muted text-uppercase" style="font-size: 0.85rem;">📌 ${status} (${grouped[status].length})</h6>`;
+                        html += grouped[status].map(d => `
+                            <div class="pending-item">
+                                <div>
+                                    <strong>${d.title}</strong>
+                                    <br>
+                                    <small class="text-muted">${d.studentName} • ${d.topic} • ${d.elapsedTime} min ago</small>
+                                </div>
+                                <span class="badge bg-warning">Attention needed</span>
+                            </div>
+                        `).join('');
+                    });
+                    pendingContainer.innerHTML = html;
+                }
+            })
+            .catch(err => console.error('Error fetching analytics:', err));
+    </script>
+</body>
+</html>

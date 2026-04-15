@@ -27,7 +27,6 @@ router.get('/logout', (req, res) => {
     });
 });
 
-
 // Student Dashboard
 router.get('/student', (req, res) => {
     if (!req.session.user || req.session.user.role !== 'student') return res.redirect('/login');
@@ -40,10 +39,22 @@ router.get('/view_doubts.html', (req, res) => {
     res.sendFile(require('path').join(__dirname, '../public/view_doubts.html'));
 });
 
+// Student: Analytics Page
+router.get('/student/analytics', (req, res) => {
+    if (!req.session.user || req.session.user.role !== 'student') return res.redirect('/login');
+    res.sendFile(require('path').join(__dirname, '../public/student_analytics.html'));
+});
+
 // Teacher Dashboard
 router.get('/teacher', (req, res) => {
     if (!req.session.user || req.session.user.role !== 'teacher') return res.redirect('/login');
     res.sendFile(require('path').join(__dirname, '../public/teacher_dashboard.html'));
+});
+
+// Teacher: Analytics Page
+router.get('/teacher/analytics', (req, res) => {
+    if (!req.session.user || req.session.user.role !== 'teacher') return res.redirect('/login');
+    res.sendFile(require('path').join(__dirname, '../public/teacher_analytics.html'));
 });
 
 module.exports = router;

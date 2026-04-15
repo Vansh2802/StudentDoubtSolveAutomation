@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Progress Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .analytics-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.resolved {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-card.pending {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.progress {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.streak {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 0.8rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1.5rem 0;
+        }
+
+        .topic-bar {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .topic-bar:hover {
+            background: #f0f2f5;
+            transform: translateX(5px);
+        }
+
+        .topic-bar .label {
+            flex: 0 0 140px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .topic-bar .progress {
+            flex: 1;
+            margin: 0 1.5rem;
+        }
+
+        .topic-bar .percent {
+            flex: 0 0 80px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .recent-doubt-item {
+            background: white;
+            padding: 1rem;
+            margin: 0.8rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .recent-doubt-item.resolved {
+            border-left-color: #11998e;
+        }
+
+        .recent-doubt-item.open {
+            border-left-color: #f5576c;
+        }
+
+        .recent-doubt-item .doubt-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.4rem;
+        }
+
+        .recent-doubt-item .doubt-meta {
+            font-size: 0.85rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="analytics-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="header-title">
+                    <i class="fas fa-chart-line"></i> Student Progress Dashboard
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/student" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <a href="/logout" class="btn btn-warning btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4 mb-5">
+        <!-- Stats Cards Row -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card">
+                    <div class="stat-label">Learning Streak</div>
+                    <div class="stat-value" id="streak">0</div>
+                    <small>days active</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card progress">
+                    <div class="stat-label">Total Doubts</div>
+                    <div class="stat-value" id="totalDoubts">0</div>
+                    <small>questions asked</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card resolved">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" id="resolved">0</div>
+                    <small id="resolutionRate">0%</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card pending">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value" id="pending">0</div>
+                    <small>awaiting answers</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Details -->
+        <div class="row">
+            <!-- Chart Section -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">📈 Resolution Status</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avg Resolution Time -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom">
+                        <h6 class="mb-0">⏱️ Average Resolution Time</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <div style="font-size: 3rem; color: #667eea; font-weight: bold;" id="avgTime">--</div>
+                        <p class="text-muted mt-3">minutes per question (industry avg: ~120 min)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weak Topics Section -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">🎯 Topic-wise Performance</h6>
+                <small class="text-muted">Topics sorted by resolution rate (lowest first) - identify areas for improvement</small>
+            </div>
+            <div class="card-body">
+                <div id="topicsContainer">
+                    <p class="text-muted text-center">Loading topics...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Doubts -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">📝 Recent Questions</h6>
+            </div>
+            <div class="card-body">
+                <div id="recentDoubts">
+                    <p class="text-muted text-center">Loading recent questions...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statusChart;
+
+        // Fetch and display analytics data
+        fetch('/doubt/analytics/student')
+            .then(res => res.json())
+            .then(data => {
+                console.log('Analytics Data:', data);
+                
+                // Update stat cards
+                document.getElementById('streak').textContent = data.learningStreak || 0;
+                document.getElementById('totalDoubts').textContent = data.totalDoubts;
+                document.getElementById('resolved').textContent = data.resolved;
+                document.getElementById('pending').textContent = data.pending;
+                document.getElementById('resolutionRate').textContent = data.resolutionRate + '%';
+                
+                // Update avg time
+                if (data.avgResolutionTime > 0) {
+                    document.getElementById('avgTime').textContent = data.avgResolutionTime + ' min';
+                } else {
+                    document.getElementById('avgTime').textContent = 'No data';
+                }
+
+                // Render Status Chart
+                const ctx = document.getElementById('statusChart').getContext('2d');
+                if (statusChart) statusChart.destroy();
+                
+                statusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Resolved', 'Pending', 'In Progress'],
+                        datasets: [{
+                            data: [data.resolved, data.pending, data.inProgress],
+                            backgroundColor: ['#11998e', '#f5576c', '#4facfe'],
+                            borderColor: ['#fff', '#fff', '#fff'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                // Render Topics Performance
+                const topicsContainer = document.getElementById('topicsContainer');
+                if (data.topicsArray.length === 0) {
+                    topicsContainer.innerHTML = '<p class="text-muted">No topics data yet. Ask a doubt to start tracking!</p>';
+                } else {
+                    topicsContainer.innerHTML = data.topicsArray.map(t => {
+                        const statusBg = t.resolutionRate >= 75 ? 'success' : t.resolutionRate >= 50 ? 'warning' : 'danger';
+                        return `
+                            <div class="topic-bar">
+                                <div class="label">${t.topic}</div>
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar bg-${statusBg}" style="width: ${t.resolutionRate}%"></div>
+                                </div>
+                                <div class="percent"><strong>${t.resolutionRate}%</strong> (${t.resolved}/${t.total})</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Render Recent Doubts
+                const recentContainer = document.getElementById('recentDoubts');
+                if (data.recentDoubts.length === 0) {
+                    recentContainer.innerHTML = '<p class="text-muted">No questions yet.</p>';
+                } else {
+                    recentContainer.innerHTML = data.recentDoubts.map(d => {
+                        const statusBadge = {
+                            'Resolved': 'success',
+                            'Open': 'danger',
+                            'In Progress': 'info',
+                            'Closed': 'secondary'
+                        }[d.status] || 'secondary';
+                        
+                        const date = new Date(d.createdAt).toLocaleDateString();
+                        return `
+                            <div class="card mb-2">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-title mb-1">${d.title}</h6>
+                                            <small class="text-muted">${d.topic} • ${date}</small>
+                                        </div>
+                                        <span class="badge bg-${statusBadge}">${d.status}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            })
+            .catch(err => console.error('Error fetching analytics:', err));
+    </script>
+</body>
+</html>
